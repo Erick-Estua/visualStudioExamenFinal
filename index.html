@@ -1,0 +1,1341 @@
+<!doctype html>
+<html lang="es">
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Evaluación Visual Studio 2022</title>
+  <script src="/_sdk/data_sdk.js"></script>
+  <script src="/_sdk/element_sdk.js"></script>
+  <style>
+        body {
+            box-sizing: border-box;
+            font-family: 'Inter', 'Segoe UI', system-ui, sans-serif;
+            margin: 0;
+            padding: 0;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 50%, #f093fb 100%);
+            min-height: 100%;
+            position: relative;
+        }
+
+        .background-pattern {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            opacity: 0.1;
+            background-image: 
+                radial-gradient(circle at 25% 25%, #ffffff 2px, transparent 2px),
+                radial-gradient(circle at 75% 75%, #ffffff 1px, transparent 1px);
+            background-size: 50px 50px;
+            z-index: -1;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 20px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .exam-card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(20px);
+            border-radius: 24px;
+            box-shadow: 
+                0 20px 40px rgba(0,0,0,0.1),
+                0 0 0 1px rgba(255,255,255,0.2);
+            overflow: hidden;
+            border: 1px solid rgba(255,255,255,0.3);
+        }
+
+        .header {
+            background: linear-gradient(135deg, #4CAF50, #45a049, #2E7D32);
+            color: white;
+            padding: 40px 30px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .header::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: repeating-linear-gradient(
+                45deg,
+                transparent,
+                transparent 10px,
+                rgba(255,255,255,0.05) 10px,
+                rgba(255,255,255,0.05) 20px
+            );
+            animation: slide 20s linear infinite;
+        }
+
+        @keyframes slide {
+            0% { transform: translateX(-50px) translateY(-50px); }
+            100% { transform: translateX(0px) translateY(0px); }
+        }
+
+        .header-content {
+            position: relative;
+            z-index: 2;
+        }
+
+        .header h1 {
+            margin: 0 0 15px 0;
+            font-size: 2.5em;
+            font-weight: 700;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .header .subtitle {
+            font-size: 1.2em;
+            opacity: 0.9;
+            margin-bottom: 10px;
+        }
+
+        .header .exam-info {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            margin-top: 20px;
+            flex-wrap: wrap;
+        }
+
+        .info-badge {
+            background: rgba(255,255,255,0.2);
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-weight: 600;
+            backdrop-filter: blur(10px);
+        }
+
+        .content {
+            padding: 40px 30px;
+        }
+
+        .student-form {
+            background: linear-gradient(135deg, #f8f9fa, #e9ecef);
+            padding: 30px;
+            border-radius: 20px;
+            margin-bottom: 40px;
+            border: 2px solid rgba(76, 175, 80, 0.1);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.08);
+        }
+
+        .form-title {
+            font-size: 1.5em;
+            font-weight: 700;
+            color: #2E7D32;
+            margin-bottom: 25px;
+            text-align: center;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+        }
+
+        .form-group {
+            position: relative;
+        }
+
+        .form-group label {
+            display: block;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 8px;
+            font-size: 0.95em;
+        }
+
+        .form-group input, .form-group select {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 12px;
+            font-size: 16px;
+            transition: all 0.3s ease;
+            background: white;
+            box-sizing: border-box;
+        }
+
+        .form-group input:focus, .form-group select:focus {
+            outline: none;
+            border-color: #4CAF50;
+            box-shadow: 0 0 0 3px rgba(76, 175, 80, 0.1);
+            transform: translateY(-2px);
+        }
+
+        .question-card {
+            background: white;
+            margin-bottom: 30px;
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.08);
+            border: 1px solid rgba(0,0,0,0.05);
+            transition: all 0.3s ease;
+        }
+
+        .question-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 35px rgba(0,0,0,0.12);
+        }
+
+        .question-header {
+            background: linear-gradient(135deg, #f8f9fa, #e9ecef);
+            padding: 25px 30px;
+            border-bottom: 1px solid rgba(0,0,0,0.05);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .question-title {
+            font-size: 1.3em;
+            font-weight: 700;
+            color: #2E7D32;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .question-number {
+            background: #4CAF50;
+            color: white;
+            width: 35px;
+            height: 35px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 1.1em;
+        }
+
+        .points-badge {
+            background: linear-gradient(135deg, #FF6B6B, #FF5252);
+            color: white;
+            padding: 8px 16px;
+            border-radius: 25px;
+            font-weight: 700;
+            font-size: 0.9em;
+            box-shadow: 0 4px 15px rgba(255, 107, 107, 0.3);
+        }
+
+        .question-content {
+            padding: 30px;
+        }
+
+        .question-text {
+            font-size: 1.1em;
+            line-height: 1.6;
+            color: #444;
+            margin-bottom: 25px;
+        }
+
+        .options-grid {
+            display: grid;
+            gap: 15px;
+        }
+
+        .option {
+            display: flex;
+            align-items: center;
+            padding: 18px 20px;
+            background: #f8f9fa;
+            border: 2px solid #e9ecef;
+            border-radius: 15px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .option::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(76, 175, 80, 0.1), transparent);
+            transition: left 0.5s ease;
+        }
+
+        .option:hover {
+            border-color: #4CAF50;
+            background: #f0f8f0;
+            transform: translateX(5px);
+        }
+
+        .option:hover::before {
+            left: 100%;
+        }
+
+        .option input[type="radio"] {
+            margin-right: 15px;
+            transform: scale(1.3);
+            accent-color: #4CAF50;
+        }
+
+        .option-text {
+            font-size: 1em;
+            color: #333;
+            font-weight: 500;
+        }
+
+        .code-block {
+            background: linear-gradient(135deg, #2d3748, #1a202c);
+            color: #e2e8f0;
+            padding: 25px;
+            border-radius: 15px;
+            font-family: 'Fira Code', 'Courier New', monospace;
+            margin: 20px 0;
+            overflow-x: auto;
+            border: 1px solid #4a5568;
+            box-shadow: inset 0 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .text-input-area {
+            width: 100%;
+            min-height: 120px;
+            padding: 20px;
+            border: 2px solid #e0e0e0;
+            border-radius: 15px;
+            font-size: 16px;
+            font-family: inherit;
+            resize: vertical;
+            transition: all 0.3s ease;
+            background: #fafafa;
+        }
+
+        .text-input-area:focus {
+            outline: none;
+            border-color: #4CAF50;
+            box-shadow: 0 0 0 3px rgba(76, 175, 80, 0.1);
+            background: white;
+        }
+
+        .matching-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-top: 20px;
+        }
+
+        .matching-column {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 15px;
+            border: 2px solid #e9ecef;
+        }
+
+        .matching-item {
+            background: white;
+            padding: 15px;
+            margin-bottom: 10px;
+            border-radius: 10px;
+            border: 1px solid #dee2e6;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .matching-item:hover {
+            background: #e8f5e9;
+            border-color: #4CAF50;
+        }
+
+        .submit-section {
+            text-align: center;
+            margin-top: 50px;
+            padding: 40px;
+            background: linear-gradient(135deg, #f8f9fa, #e9ecef);
+            border-radius: 20px;
+        }
+
+        .submit-btn {
+            background: linear-gradient(135deg, #4CAF50, #45a049);
+            color: white;
+            padding: 18px 50px;
+            border: none;
+            border-radius: 30px;
+            font-size: 1.3em;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 8px 25px rgba(76, 175, 80, 0.3);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .submit-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 12px 35px rgba(76, 175, 80, 0.4);
+        }
+
+        .submit-btn:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 30px;
+        }
+
+        .spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #4CAF50;
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 20px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .results-card {
+            display: none;
+            background: linear-gradient(135deg, #e8f5e8, #c8e6c9);
+            border-radius: 20px;
+            padding: 40px;
+            text-align: center;
+            margin-top: 30px;
+            border: 2px solid #4CAF50;
+            box-shadow: 0 15px 35px rgba(76, 175, 80, 0.2);
+        }
+
+        .score-display {
+            font-size: 4em;
+            font-weight: 900;
+            color: #2E7D32;
+            margin-bottom: 20px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .score-message {
+            font-size: 1.5em;
+            font-weight: 600;
+            color: #1B5E20;
+            margin-bottom: 30px;
+        }
+
+        .download-btn {
+            background: linear-gradient(135deg, #2196F3, #1976D2);
+            color: white;
+            padding: 15px 35px;
+            border: none;
+            border-radius: 25px;
+            font-size: 1.1em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 6px 20px rgba(33, 150, 243, 0.3);
+            margin: 10px;
+        }
+
+        .download-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(33, 150, 243, 0.4);
+        }
+
+        .toast {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: #f44336;
+            color: white;
+            padding: 15px 25px;
+            border-radius: 10px;
+            display: none;
+            z-index: 1000;
+            box-shadow: 0 6px 20px rgba(0,0,0,0.2);
+            font-weight: 600;
+        }
+
+        .toast.success {
+            background: #4CAF50;
+        }
+
+        .certificate {
+            background: white;
+            padding: 40px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            margin: 20px 0;
+            border: 3px solid #4CAF50;
+            text-align: center;
+            font-family: 'Georgia', serif;
+        }
+
+        .certificate h2 {
+            color: #2E7D32;
+            font-size: 2.2em;
+            margin-bottom: 20px;
+            border-bottom: 2px solid #4CAF50;
+            padding-bottom: 10px;
+        }
+
+        .certificate-content {
+            line-height: 1.8;
+            font-size: 1.1em;
+            color: #333;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 10px;
+            }
+            
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .matching-container {
+                grid-template-columns: 1fr;
+            }
+            
+            .header h1 {
+                font-size: 2em;
+            }
+            
+            .score-display {
+                font-size: 3em;
+            }
+        }
+    </style>
+  <style>@view-transition { navigation: auto; }</style>
+  <script src="https://cdn.tailwindcss.com" type="text/javascript"></script>
+ </head>
+ <body>
+  <div class="background-pattern"></div>
+  <div class="container">
+   <div class="exam-card">
+    <header class="header">
+     <div class="header-content">
+      <h1 id="exam-title">Evaluación Visual Studio 2022 - Windows Forms</h1>
+      <div class="subtitle" id="teacher-name">
+       Prof. García - Programación Básica
+      </div>
+      <div class="exam-info">
+       <div class="info-badge">
+        📊 Valor Total: 24 puntos
+       </div>
+       <div class="info-badge">
+        ⏱️ Tiempo: 60 minutos
+       </div>
+       <div class="info-badge">
+        📝 10 Actividades
+       </div>
+      </div>
+      <p id="exam-instructions" style="margin-top: 20px; font-size: 1.1em; opacity: 0.9;">Lee cuidadosamente cada pregunta antes de responder. Completa todas las actividades.</p>
+     </div>
+    </header>
+    <main class="content">
+     <div class="student-form">
+      <div class="form-title">
+       👨‍🎓 Información del Estudiante
+      </div>
+      <div class="form-grid">
+       <div class="form-group"><label for="student-name">Nombre Completo *</label> <input type="text" id="student-name" placeholder="Ej: Juan Carlos Pérez López" required>
+       </div>
+       <div class="form-group"><label for="grade">Grado *</label> <select id="grade" required> <option value="">Selecciona tu grado</option> <option value="1ro">1ro de Secundaria</option> <option value="2do">2do de Secundaria</option> <option value="3ro">3ro de Secundaria</option> <option value="4to">4to de Secundaria</option> <option value="5to">5to de Secundaria</option> </select>
+       </div>
+       <div class="form-group"><label for="section">Sección *</label> <select id="section" required> <option value="">Selecciona tu sección</option> <option value="A">Sección A</option> <option value="B">Sección B</option> <option value="C">Sección C</option> <option value="D">Sección D</option> <option value="E">Sección E</option> </select>
+       </div>
+       <div class="form-group"><label for="exam-date">Fecha del Examen *</label> <input type="date" id="exam-date" required>
+       </div>
+      </div>
+     </div>
+     <form id="exam-form"><!-- Pregunta 1: Label (2 puntos) -->
+      <div class="question-card">
+       <div class="question-header">
+        <div class="question-title">
+         <div class="question-number">
+          1
+         </div> Control Label en Windows Forms
+        </div>
+        <div class="points-badge">
+         2 puntos
+        </div>
+       </div>
+       <div class="question-content">
+        <div class="question-text">
+         ¿Cuál es la función principal del control <strong>Label</strong> en una aplicación de Windows Forms?
+        </div>
+        <div class="options-grid"><label class="option"> <input type="radio" name="q1" value="a"> <span class="option-text">Permitir al usuario ingresar texto</span> </label> <label class="option"> <input type="radio" name="q1" value="b"> <span class="option-text">Mostrar texto informativo que no puede ser editado por el usuario</span> </label> <label class="option"> <input type="radio" name="q1" value="c"> <span class="option-text">Ejecutar acciones cuando se hace clic</span> </label> <label class="option"> <input type="radio" name="q1" value="d"> <span class="option-text">Almacenar datos en la base de datos</span> </label>
+        </div>
+       </div>
+      </div><!-- Pregunta 2: TextBox (2 puntos) -->
+      <div class="question-card">
+       <div class="question-header">
+        <div class="question-title">
+         <div class="question-number">
+          2
+         </div> Control TextBox
+        </div>
+        <div class="points-badge">
+         2 puntos
+        </div>
+       </div>
+       <div class="question-content">
+        <div class="question-text">
+         Si quieres que un TextBox solo permita ingresar números, ¿qué método debes usar?
+        </div>
+        <div class="options-grid"><label class="option"> <input type="radio" name="q2" value="a"> <span class="option-text">Text = "Solo números"</span> </label> <label class="option"> <input type="radio" name="q2" value="b"> <span class="option-text">MaxLength = 10</span> </label> <label class="option"> <input type="radio" name="q2" value="c"> <span class="option-text">Usar el evento KeyPress para validar caracteres numéricos</span> </label> <label class="option"> <input type="radio" name="q2" value="d"> <span class="option-text">ReadOnly = true</span> </label>
+        </div>
+       </div>
+      </div><!-- Pregunta 3: Button (2 puntos) -->
+      <div class="question-card">
+       <div class="question-header">
+        <div class="question-title">
+         <div class="question-number">
+          3
+         </div> Evento de Button
+        </div>
+        <div class="points-badge">
+         2 puntos
+        </div>
+       </div>
+       <div class="question-content">
+        <div class="question-text">
+         ¿Cuál es el evento más común que se utiliza cuando el usuario hace clic en un Button?
+        </div>
+        <div class="options-grid"><label class="option"> <input type="radio" name="q3" value="a"> <span class="option-text">Button_Load</span> </label> <label class="option"> <input type="radio" name="q3" value="b"> <span class="option-text">Button_Click</span> </label> <label class="option"> <input type="radio" name="q3" value="c"> <span class="option-text">Button_Press</span> </label> <label class="option"> <input type="radio" name="q3" value="d"> <span class="option-text">Button_Touch</span> </label>
+        </div>
+       </div>
+      </div><!-- Pregunta 4: Variables (3 puntos) -->
+      <div class="question-card">
+       <div class="question-header">
+        <div class="question-title">
+         <div class="question-number">
+          4
+         </div> Declaración de Variables
+        </div>
+        <div class="points-badge">
+         3 puntos
+        </div>
+       </div>
+       <div class="question-content">
+        <div class="question-text">
+         Observa el siguiente código:
+        </div>
+        <div class="code-block">
+         int edad = 15;<br>
+          string nombre = "Ana";<br>
+          bool esEstudiante = true;
+        </div>
+        <div class="question-text">
+         ¿Cuál de las siguientes afirmaciones es correcta?
+        </div>
+        <div class="options-grid"><label class="option"> <input type="radio" name="q4" value="a"> <span class="option-text">'edad' es una variable de texto, 'nombre' es numérica</span> </label> <label class="option"> <input type="radio" name="q4" value="b"> <span class="option-text">'edad' almacena un número entero, 'nombre' almacena texto, 'esEstudiante' almacena verdadero/falso</span> </label> <label class="option"> <input type="radio" name="q4" value="c"> <span class="option-text">Todas las variables son del mismo tipo</span> </label> <label class="option"> <input type="radio" name="q4" value="d"> <span class="option-text">El código tiene errores de sintaxis</span> </label>
+        </div>
+       </div>
+      </div><!-- Pregunta 5: Algoritmos (3 puntos) -->
+      <div class="question-card">
+       <div class="question-header">
+        <div class="question-title">
+         <div class="question-number">
+          5
+         </div> Algoritmos - Secuencia Lógica
+        </div>
+        <div class="points-badge">
+         3 puntos
+        </div>
+       </div>
+       <div class="question-content">
+        <div class="question-text">
+         ¿Cuál es el orden correcto de pasos para crear un algoritmo que calcule el área de un rectángulo?
+        </div>
+        <div class="options-grid"><label class="option"> <input type="radio" name="q5" value="a"> <span class="option-text">1. Mostrar resultado 2. Leer base y altura 3. Calcular área 4. Inicio</span> </label> <label class="option"> <input type="radio" name="q5" value="b"> <span class="option-text">1. Inicio 2. Leer base y altura 3. Calcular área (base × altura) 4. Mostrar resultado 5. Fin</span> </label> <label class="option"> <input type="radio" name="q5" value="c"> <span class="option-text">1. Calcular área 2. Inicio 3. Mostrar resultado 4. Leer datos</span> </label> <label class="option"> <input type="radio" name="q5" value="d"> <span class="option-text">1. Fin 2. Mostrar resultado 3. Inicio 4. Calcular área</span> </label>
+        </div>
+       </div>
+      </div><!-- Pregunta 6: Diagrama de Flujo (3 puntos) -->
+      <div class="question-card">
+       <div class="question-header">
+        <div class="question-title">
+         <div class="question-number">
+          6
+         </div> Diagramas de Flujo
+        </div>
+        <div class="points-badge">
+         3 puntos
+        </div>
+       </div>
+       <div class="question-content">
+        <div class="question-text">
+         En un diagrama de flujo, ¿qué figura se utiliza para representar una decisión o condición?
+        </div>
+        <div style="display: flex; justify-content: space-around; align-items: center; flex-wrap: wrap; margin: 20px 0; background: #f8f9fa; padding: 20px; border-radius: 15px;">
+         <div style="text-align: center;">
+          <div style="width: 80px; height: 40px; border: 2px solid #333; border-radius: 20px; display: flex; align-items: center; justify-content: center; margin: 10px auto; background: white;">
+           Óvalo
+          </div>
+          <p><strong>A) Inicio/Fin</strong></p>
+         </div>
+         <div style="text-align: center;">
+          <div style="width: 80px; height: 40px; border: 2px solid #333; display: flex; align-items: center; justify-content: center; margin: 10px auto; background: white;">
+           Rectángulo
+          </div>
+          <p><strong>B) Proceso</strong></p>
+         </div>
+         <div style="text-align: center;">
+          <div style="width: 60px; height: 60px; border: 2px solid #333; transform: rotate(45deg); display: flex; align-items: center; justify-content: center; margin: 10px auto; background: white;">
+           <span style="transform: rotate(-45deg); font-size: 12px;">Rombo</span>
+          </div>
+          <p><strong>C) Decisión</strong></p>
+         </div>
+        </div>
+        <div class="options-grid"><label class="option"> <input type="radio" name="q6" value="a"> <span class="option-text">Óvalo (elipse)</span> </label> <label class="option"> <input type="radio" name="q6" value="b"> <span class="option-text">Rectángulo</span> </label> <label class="option"> <input type="radio" name="q6" value="c"> <span class="option-text">Rombo (diamante)</span> </label> <label class="option"> <input type="radio" name="q6" value="d"> <span class="option-text">Círculo</span> </label>
+        </div>
+       </div>
+      </div><!-- Pregunta 7: Tipos de Datos (3 puntos) -->
+      <div class="question-card">
+       <div class="question-header">
+        <div class="question-title">
+         <div class="question-number">
+          7
+         </div> Tipos de Datos en C#
+        </div>
+        <div class="points-badge">
+         3 puntos
+        </div>
+       </div>
+       <div class="question-content">
+        <div class="question-text">
+         Relaciona cada tipo de dato con su ejemplo correcto:
+        </div>
+        <div class="code-block">
+         1. int → ?<br>
+          2. string → ?<br>
+          3. double → ?<br>
+          4. bool → ?
+        </div>
+        <div class="options-grid"><label class="option"> <input type="radio" name="q7" value="a"> <span class="option-text">1→"Hola", 2→42, 3→true, 4→3.14</span> </label> <label class="option"> <input type="radio" name="q7" value="b"> <span class="option-text">1→42, 2→"Hola", 3→3.14, 4→true</span> </label> <label class="option"> <input type="radio" name="q7" value="c"> <span class="option-text">1→true, 2→3.14, 3→"Hola", 4→42</span> </label> <label class="option"> <input type="radio" name="q7" value="d"> <span class="option-text">1→3.14, 2→true, 3→42, 4→"Hola"</span> </label>
+        </div>
+       </div>
+      </div><!-- Pregunta 8: Aplicación Práctica (2 puntos) -->
+      <div class="question-card">
+       <div class="question-header">
+        <div class="question-title">
+         <div class="question-number">
+          8
+         </div> Aplicación Práctica
+        </div>
+        <div class="points-badge">
+         2 puntos
+        </div>
+       </div>
+       <div class="question-content">
+        <div class="question-text">
+         Quieres crear una calculadora simple. ¿Cuál sería la estructura básica de controles necesaria?
+        </div>
+        <div class="options-grid"><label class="option"> <input type="radio" name="q8" value="a"> <span class="option-text">Solo un Button para calcular</span> </label> <label class="option"> <input type="radio" name="q8" value="b"> <span class="option-text">Dos TextBox para números, un Button para calcular, un Label para mostrar resultado</span> </label> <label class="option"> <input type="radio" name="q8" value="c"> <span class="option-text">Solo Labels para mostrar información</span> </label> <label class="option"> <input type="radio" name="q8" value="d"> <span class="option-text">Un TextBox y varios Labels</span> </label>
+        </div>
+       </div>
+      </div><!-- Pregunta 9: Relacionar Controles con Propiedades (4 puntos) -->
+      <div class="question-card">
+       <div class="question-header">
+        <div class="question-title">
+         <div class="question-number">
+          9
+         </div> Relacionar Controles con Propiedades
+        </div>
+        <div class="points-badge">
+         4 puntos
+        </div>
+       </div>
+       <div class="question-content">
+        <div class="question-text"><strong>Relaciona cada control con su propiedad más importante:</strong>
+        </div>
+        <div style="background: #f8f9fa; padding: 25px; border-radius: 15px; margin: 20px 0;">
+         <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 30px;">
+          <div>
+           <h4 style="color: #2E7D32; margin-bottom: 15px;">📋 CONTROLES:</h4>
+           <div style="background: white; padding: 15px; border-radius: 10px; margin-bottom: 10px; border: 2px solid #e0e0e0;">
+            A) TextBox
+           </div>
+           <div style="background: white; padding: 15px; border-radius: 10px; margin-bottom: 10px; border: 2px solid #e0e0e0;">
+            B) Label
+           </div>
+           <div style="background: white; padding: 15px; border-radius: 10px; margin-bottom: 10px; border: 2px solid #e0e0e0;">
+            C) Button
+           </div>
+           <div style="background: white; padding: 15px; border-radius: 10px; margin-bottom: 10px; border: 2px solid #e0e0e0;">
+            D) CheckBox
+           </div>
+          </div>
+          <div>
+           <h4 style="color: #2E7D32; margin-bottom: 15px;">⚙️ PROPIEDADES:</h4>
+           <div style="background: white; padding: 15px; border-radius: 10px; margin-bottom: 10px; border: 2px solid #e0e0e0;">
+            1) Text (para mostrar información)
+           </div>
+           <div style="background: white; padding: 15px; border-radius: 10px; margin-bottom: 10px; border: 2px solid #e0e0e0;">
+            2) Checked (verdadero/falso)
+           </div>
+           <div style="background: white; padding: 15px; border-radius: 10px; margin-bottom: 10px; border: 2px solid #e0e0e0;">
+            3) Text (para capturar datos)
+           </div>
+           <div style="background: white; padding: 15px; border-radius: 10px; margin-bottom: 10px; border: 2px solid #e0e0e0;">
+            4) Text (para ejecutar acción)
+           </div>
+          </div>
+         </div>
+        </div>
+        <div class="options-grid"><label class="option"> <input type="radio" name="q9" value="a"> <span class="option-text">A→1, B→2, C→3, D→4</span> </label> <label class="option"> <input type="radio" name="q9" value="b"> <span class="option-text">A→3, B→1, C→4, D→2</span> </label> <label class="option"> <input type="radio" name="q9" value="c"> <span class="option-text">A→2, B→3, C→1, D→4</span> </label> <label class="option"> <input type="radio" name="q9" value="d"> <span class="option-text">A→4, B→1, C→2, D→3</span> </label>
+        </div>
+       </div>
+      </div><!-- Pregunta 10: Secuencia de Eventos en Programación (4 puntos) -->
+      <div class="question-card">
+       <div class="question-header">
+        <div class="question-title">
+         <div class="question-number">
+          10
+         </div> Secuencia de Eventos en Programación
+        </div>
+        <div class="points-badge">
+         4 puntos
+        </div>
+       </div>
+       <div class="question-content">
+        <div class="question-text"><strong>Ordena correctamente la secuencia de eventos</strong> que ocurre cuando un usuario hace clic en un botón "Calcular" en una aplicación:
+        </div>
+        <div style="background: linear-gradient(135deg, #f8f9fa, #e9ecef); padding: 25px; border-radius: 15px; margin: 20px 0; border: 2px solid #4CAF50;">
+         <div style="display: grid; gap: 15px;">
+          <div style="background: white; padding: 15px; border-radius: 10px; border-left: 4px solid #FF6B6B;">
+           🖱️ Usuario hace clic en el botón
+          </div>
+          <div style="background: white; padding: 15px; border-radius: 10px; border-left: 4px solid #4CAF50;">
+           ⚡ Se ejecuta el evento Button_Click
+          </div>
+          <div style="background: white; padding: 15px; border-radius: 10px; border-left: 4px solid #2196F3;">
+           📊 Se realizan los cálculos programados
+          </div>
+          <div style="background: white; padding: 15px; border-radius: 10px; border-left: 4px solid #FF9800;">
+           📱 Se actualiza la interfaz con el resultado
+          </div>
+         </div>
+        </div>
+        <div class="options-grid"><label class="option"> <input type="radio" name="q10" value="a"> <span class="option-text">Cálculos → Clic → Evento → Actualizar interfaz</span> </label> <label class="option"> <input type="radio" name="q10" value="b"> <span class="option-text">Clic → Evento → Cálculos → Actualizar interfaz</span> </label> <label class="option"> <input type="radio" name="q10" value="c"> <span class="option-text">Evento → Clic → Actualizar interfaz → Cálculos</span> </label> <label class="option"> <input type="radio" name="q10" value="d"> <span class="option-text">Actualizar interfaz → Cálculos → Clic → Evento</span> </label>
+        </div>
+       </div>
+      </div>
+     </form>
+     <div class="submit-section"><button type="button" class="submit-btn" id="evaluate-exam"> 📊 Evaluar Examen </button>
+      <div class="loading" id="loading">
+       <div class="spinner"></div>
+       <p>Calculando puntuación...</p>
+      </div>
+      <div class="results-card" id="results">
+       <div class="score-display" id="final-score">
+        0/24
+       </div>
+       <div class="score-message" id="score-message">
+        ¡Examen evaluado!
+       </div>
+       <div style="display: flex; gap: 15px; justify-content: center; flex-wrap: wrap; margin-top: 20px;"><button class="download-btn" id="download-certificate"> 📄 Descargar Certificado </button> <button class="submit-btn" id="save-exam" style="background: linear-gradient(135deg, #FF9800, #F57C00); font-size: 1em; padding: 12px 25px;"> 💾 Guardar en Hoja </button>
+       </div>
+      </div>
+     </div>
+    </main>
+   </div>
+  </div>
+  <div class="toast" id="toast"></div><!-- Canvas oculto para generar el certificado -->
+  <canvas id="certificate-canvas" style="display: none;"></canvas>
+  <script>
+        // Respuestas correctas y sistema de puntuación
+        const correctAnswers = {
+            q1: 'b',  // Label muestra texto informativo (2 puntos)
+            q2: 'c',  // KeyPress para validar números (2 puntos)
+            q3: 'b',  // Button_Click (2 puntos)
+            q4: 'b',  // Tipos de datos correctos (3 puntos)
+            q5: 'b',  // Secuencia correcta del algoritmo (3 puntos)
+            q6: 'c',  // Rombo para decisiones (3 puntos)
+            q7: 'b',  // Tipos de datos relacionados correctamente (3 puntos)
+            q8: 'b',  // Estructura básica de calculadora (2 puntos)
+            q9: 'b',  // Relacionar controles con propiedades: A→3, B→1, C→4, D→2 (4 puntos)
+            q10: 'b'  // Secuencia de eventos: Clic → Evento → Cálculos → Actualizar interfaz (4 puntos)
+        };
+
+        // Puntos por pregunta
+        const questionPoints = {
+            q1: 2, q2: 2, q3: 2, q4: 3, q5: 3, q6: 3, q7: 3, q8: 2, q9: 4, q10: 4
+        };
+
+        let currentData = [];
+        let isSubmitting = false;
+
+        // Configuración por defecto
+        const defaultConfig = {
+            exam_title: "Evaluación Visual Studio 2022 - Windows Forms",
+            teacher_name: "Prof. García - Programación Básica",
+            exam_instructions: "Lee cuidadosamente cada pregunta antes de responder. Completa todas las actividades.",
+            primary_color: "#4CAF50",
+            secondary_color: "#45a049"
+        };
+
+        // Handler para el Data SDK
+        const dataHandler = {
+            onDataChanged(data) {
+                currentData = data;
+                console.log(`Total de exámenes guardados: ${data.length}`);
+            }
+        };
+
+        // Funciones del Element SDK
+        async function render(config) {
+            const examTitle = config.exam_title || defaultConfig.exam_title;
+            const teacherName = config.teacher_name || defaultConfig.teacher_name;
+            const instructions = config.exam_instructions || defaultConfig.exam_instructions;
+            const primaryColor = config.primary_color || defaultConfig.primary_color;
+            const secondaryColor = config.secondary_color || defaultConfig.secondary_color;
+
+            // Actualizar contenido
+            document.getElementById('exam-title').textContent = examTitle;
+            document.getElementById('teacher-name').textContent = teacherName;
+            document.getElementById('exam-instructions').textContent = instructions;
+
+            // Actualizar colores
+            const headerElement = document.querySelector('.header');
+            if (headerElement) {
+                headerElement.style.background = `linear-gradient(135deg, ${primaryColor}, ${secondaryColor}, #2E7D32)`;
+            }
+
+            const submitBtn = document.getElementById('submit-exam');
+            if (submitBtn) {
+                submitBtn.style.background = `linear-gradient(135deg, ${primaryColor}, ${secondaryColor})`;
+            }
+
+            const questionNumbers = document.querySelectorAll('.question-number');
+            questionNumbers.forEach(el => {
+                el.style.backgroundColor = primaryColor;
+            });
+        }
+
+        function mapToCapabilities(config) {
+            return {
+                recolorables: [
+                    {
+                        get: () => config.primary_color || defaultConfig.primary_color,
+                        set: (value) => {
+                            config.primary_color = value;
+                            if (window.elementSdk) {
+                                window.elementSdk.setConfig({ primary_color: value });
+                            }
+                        }
+                    },
+                    {
+                        get: () => config.secondary_color || defaultConfig.secondary_color,
+                        set: (value) => {
+                            config.secondary_color = value;
+                            if (window.elementSdk) {
+                                window.elementSdk.setConfig({ secondary_color: value });
+                            }
+                        }
+                    }
+                ],
+                borderables: [],
+                fontEditable: undefined,
+                fontSizeable: undefined
+            };
+        }
+
+        function mapToEditPanelValues(config) {
+            return new Map([
+                ["exam_title", config.exam_title || defaultConfig.exam_title],
+                ["teacher_name", config.teacher_name || defaultConfig.teacher_name],
+                ["exam_instructions", config.exam_instructions || defaultConfig.exam_instructions]
+            ]);
+        }
+
+        function showToast(message, isSuccess = false) {
+            const toast = document.getElementById('toast');
+            toast.textContent = message;
+            toast.className = isSuccess ? 'toast success' : 'toast';
+            toast.style.display = 'block';
+            
+            setTimeout(() => {
+                toast.style.display = 'none';
+            }, 4000);
+        }
+
+        // Función removida ya que ahora todas las preguntas son de selección múltiple
+
+        function calculateScore() {
+            let totalScore = 0;
+            const form = document.getElementById('exam-form');
+            const formData = new FormData(form);
+            
+            // Evaluar todas las preguntas de selección múltiple
+            for (const [question, correctAnswer] of Object.entries(correctAnswers)) {
+                const userAnswer = formData.get(question);
+                if (userAnswer === correctAnswer) {
+                    totalScore += questionPoints[question];
+                }
+            }
+            
+            return totalScore;
+        }
+
+        function getAnswersString() {
+            const form = document.getElementById('exam-form');
+            const formData = new FormData(form);
+            const answers = {};
+            
+            // Todas las respuestas de selección múltiple
+            for (const question of Object.keys(correctAnswers)) {
+                answers[question] = formData.get(question) || 'no_answer';
+            }
+            
+            return JSON.stringify(answers);
+        }
+
+        function validateStudentInfo() {
+            const name = document.getElementById('student-name').value.trim();
+            const grade = document.getElementById('grade').value;
+            const section = document.getElementById('section').value;
+            const date = document.getElementById('exam-date').value;
+            
+            if (!name) {
+                showToast('Por favor, ingresa tu nombre completo.');
+                return false;
+            }
+            if (!grade) {
+                showToast('Por favor, selecciona tu grado.');
+                return false;
+            }
+            if (!section) {
+                showToast('Por favor, selecciona tu sección.');
+                return false;
+            }
+            if (!date) {
+                showToast('Por favor, selecciona la fecha del examen.');
+                return false;
+            }
+            
+            return true;
+        }
+
+        function validateAllAnswers() {
+            const form = document.getElementById('exam-form');
+            const formData = new FormData(form);
+            const unansweredQuestions = [];
+            
+            // Verificar todas las preguntas de selección múltiple
+            for (const question of Object.keys(correctAnswers)) {
+                if (!formData.get(question)) {
+                    unansweredQuestions.push(question);
+                }
+            }
+            
+            if (unansweredQuestions.length > 0) {
+                showToast(`Por favor, completa todas las preguntas. Faltan: ${unansweredQuestions.length} pregunta(s).`);
+                return false;
+            }
+            
+            return true;
+        }
+
+        function generateCertificate(studentData, score) {
+            try {
+                const canvas = document.getElementById('certificate-canvas');
+                const ctx = canvas.getContext('2d');
+                
+                // Configurar canvas
+                canvas.width = 800;
+                canvas.height = 600;
+                
+                // Fondo degradado
+                const gradient = ctx.createLinearGradient(0, 0, 800, 600);
+                gradient.addColorStop(0, '#4CAF50');
+                gradient.addColorStop(0.5, '#45a049');
+                gradient.addColorStop(1, '#2E7D32');
+                
+                ctx.fillStyle = gradient;
+                ctx.fillRect(0, 0, 800, 600);
+                
+                // Borde decorativo
+                ctx.strokeStyle = '#ffffff';
+                ctx.lineWidth = 8;
+                ctx.strokeRect(20, 20, 760, 560);
+                
+                ctx.strokeStyle = '#e8f5e8';
+                ctx.lineWidth = 4;
+                ctx.strokeRect(30, 30, 740, 540);
+                
+                // Título principal
+                ctx.fillStyle = '#ffffff';
+                ctx.font = 'bold 36px Arial, sans-serif';
+                ctx.textAlign = 'center';
+                ctx.fillText('CERTIFICADO DE EVALUACION', 400, 100);
+                
+                // Subtítulo
+                ctx.font = 'bold 24px Arial, sans-serif';
+                ctx.fillText('Visual Studio 2022 - Windows Forms', 400, 140);
+                
+                // Línea decorativa
+                ctx.strokeStyle = '#ffffff';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.moveTo(200, 160);
+                ctx.lineTo(600, 160);
+                ctx.stroke();
+                
+                // Información del estudiante
+                ctx.fillStyle = '#ffffff';
+                ctx.font = '20px Arial, sans-serif';
+                ctx.textAlign = 'left';
+                
+                const studentInfo = [
+                    'Estudiante: ' + studentData.name,
+                    'Grado: ' + studentData.grade,
+                    'Seccion: ' + studentData.section,
+                    'Fecha: ' + studentData.date
+                ];
+                
+                studentInfo.forEach((info, index) => {
+                    ctx.fillText(info, 100, 220 + (index * 30));
+                });
+                
+                // Puntuación
+                ctx.font = 'bold 48px Arial, sans-serif';
+                ctx.textAlign = 'center';
+                ctx.fillStyle = '#FFD700';
+                ctx.fillText(score + '/24 PUNTOS', 400, 380);
+                
+                // Mensaje de calificación
+                let message = '';
+                let messageColor = '#ffffff';
+                if (score >= 22) {
+                    message = 'EXCELENTE TRABAJO!';
+                    messageColor = '#FFD700';
+                } else if (score >= 18) {
+                    message = 'MUY BIEN!';
+                    messageColor = '#ffffff';
+                } else if (score >= 14) {
+                    message = 'BUEN ESFUERZO';
+                    messageColor = '#ffffff';
+                } else {
+                    message = 'SIGUE PRACTICANDO';
+                    messageColor = '#ffcccb';
+                }
+                
+                ctx.fillStyle = messageColor;
+                ctx.font = 'bold 28px Arial, sans-serif';
+                ctx.fillText(message, 400, 430);
+                
+                // Fecha de generación
+                ctx.fillStyle = '#ffffff';
+                ctx.font = '16px Arial, sans-serif';
+                ctx.textAlign = 'right';
+                const now = new Date();
+                const dateStr = now.getDate() + '/' + (now.getMonth() + 1) + '/' + now.getFullYear();
+                ctx.fillText('Generado: ' + dateStr, 750, 550);
+                
+                // Convertir a imagen y descargar
+                setTimeout(() => {
+                    try {
+                        const dataURL = canvas.toDataURL('image/png');
+                        const link = document.createElement('a');
+                        link.download = 'Certificado_' + studentData.name.replace(/\s+/g, '_') + '_' + score + 'pts.png';
+                        link.href = dataURL;
+                        
+                        // Agregar al DOM temporalmente para hacer clic
+                        document.body.appendChild(link);
+                        link.click();
+                        document.body.removeChild(link);
+                        
+                        showToast('Certificado descargado exitosamente!', true);
+                    } catch (downloadError) {
+                        console.error('Error en descarga:', downloadError);
+                        showToast('Error al descargar el certificado. Intenta de nuevo.');
+                    }
+                }, 100);
+                
+            } catch (error) {
+                console.error('Error generando certificado:', error);
+                showToast('Error al generar el certificado. Intenta de nuevo.');
+            }
+        }
+
+        let currentStudentData = null;
+        let currentScore = 0;
+
+        function evaluateExam() {
+            // Validar información del estudiante
+            if (!validateStudentInfo()) return;
+            
+            // Validar todas las respuestas
+            if (!validateAllAnswers()) return;
+
+            const evaluateBtn = document.getElementById('evaluate-exam');
+            const loading = document.getElementById('loading');
+            
+            evaluateBtn.style.display = 'none';
+            loading.style.display = 'block';
+
+            // Simular procesamiento
+            setTimeout(() => {
+                try {
+                    currentScore = calculateScore();
+                    
+                    currentStudentData = {
+                        name: document.getElementById('student-name').value.trim(),
+                        grade: document.getElementById('grade').value,
+                        section: document.getElementById('section').value,
+                        date: document.getElementById('exam-date').value
+                    };
+                    
+                    // Mostrar resultados
+                    document.getElementById('final-score').textContent = `${currentScore}/24`;
+                    
+                    let message = '';
+                    if (currentScore >= 22) message = '¡Excelente trabajo! 🎉';
+                    else if (currentScore >= 18) message = '¡Muy bien! 👏';
+                    else if (currentScore >= 14) message = 'Buen esfuerzo 👍';
+                    else message = 'Sigue practicando 📚';
+                    
+                    document.getElementById('score-message').textContent = message;
+                    document.getElementById('results').style.display = 'block';
+                    
+                    showToast('¡Examen evaluado correctamente!', true);
+                } catch (error) {
+                    showToast('Error al evaluar el examen. Inténtalo de nuevo.');
+                    evaluateBtn.style.display = 'block';
+                } finally {
+                    loading.style.display = 'none';
+                }
+            }, 1500);
+        }
+
+        async function saveExamToSheet() {
+            if (!currentStudentData || currentScore === null) {
+                showToast('Primero debes evaluar el examen.');
+                return;
+            }
+
+            if (isSubmitting) return;
+
+            // Verificar límite de datos
+            if (currentData.length >= 999) {
+                showToast('Se ha alcanzado el límite máximo de exámenes (999). No se pueden guardar más resultados.');
+                return;
+            }
+
+            isSubmitting = true;
+            const saveBtn = document.getElementById('save-exam');
+            const originalText = saveBtn.textContent;
+            
+            saveBtn.textContent = 'Guardando...';
+            saveBtn.disabled = true;
+
+            try {
+                const answers = getAnswersString();
+                
+                const examData = {
+                    student_name: currentStudentData.name,
+                    grade: currentStudentData.grade,
+                    section: currentStudentData.section,
+                    exam_date: currentStudentData.date,
+                    answers: answers,
+                    score: currentScore,
+                    completed_at: new Date().toISOString()
+                };
+
+                const result = await window.dataSdk.create(examData);
+                
+                if (result.isOk) {
+                    showToast('¡Examen guardado en la hoja exitosamente!', true);
+                    saveBtn.textContent = '✅ Guardado';
+                    saveBtn.style.background = 'linear-gradient(135deg, #4CAF50, #45a049)';
+                } else {
+                    showToast('Error al guardar en la hoja. Inténtalo de nuevo.');
+                    saveBtn.textContent = originalText;
+                    saveBtn.disabled = false;
+                }
+            } catch (error) {
+                showToast('Error al guardar en la hoja. Inténtalo de nuevo.');
+                saveBtn.textContent = originalText;
+                saveBtn.disabled = false;
+            } finally {
+                isSubmitting = false;
+            }
+        }
+
+        // Event listeners
+        document.getElementById('evaluate-exam').addEventListener('click', evaluateExam);
+        
+        // Configurar eventos después de la evaluación
+        document.addEventListener('DOMContentLoaded', () => {
+            // Configurar descarga de certificado
+            document.getElementById('download-certificate').addEventListener('click', () => {
+                if (!currentStudentData || currentScore === null) {
+                    showToast('Primero debes evaluar el examen.');
+                    return;
+                }
+                generateCertificate(currentStudentData, currentScore);
+            });
+            
+            // Configurar guardado en hoja
+            document.getElementById('save-exam').addEventListener('click', saveExamToSheet);
+        });
+
+        // Prevenir envío del formulario
+        document.getElementById('exam-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+        });
+
+        // Establecer fecha actual por defecto
+        document.getElementById('exam-date').valueAsDate = new Date();
+
+        // Inicialización
+        async function init() {
+            try {
+                // Inicializar Element SDK
+                if (window.elementSdk) {
+                    await window.elementSdk.init({
+                        defaultConfig,
+                        render,
+                        mapToCapabilities,
+                        mapToEditPanelValues
+                    });
+                }
+
+                // Inicializar Data SDK
+                if (window.dataSdk) {
+                    const initResult = await window.dataSdk.init(dataHandler);
+                    if (!initResult.isOk) {
+                        console.error('Error al inicializar Data SDK');
+                    }
+                }
+            } catch (error) {
+                console.error('Error en la inicialización:', error);
+            }
+        }
+
+        // Inicializar cuando la página esté lista
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', init);
+        } else {
+            init();
+        }
+    </script>
+ <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'990d5b79a40db0c2',t:'MTc2MDg0NjMwOS4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
